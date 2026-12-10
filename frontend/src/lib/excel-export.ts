@@ -153,12 +153,45 @@ export function sortPlayersByGrade(players: Player[]): Player[] {
   });
 }
 
+function getPlayerSerialNo(player: Player): number | null {
+  const raw = player.sNo ?? player.sportFields?.["sNo"];
+  if (raw === null || raw === undefined || raw === "") return null;
+  const parsed = Number(raw);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+/**
+ * Ordering used by the auction player list: players are grouped by grade
+ * (A++ -> A+ -> A -> B+ -> B -> C -> no grade) and sorted by serial number
+ * inside each grade. A player added after the roster was seeded has no serial
+ * yet, so it sits at the bottom of its own grade group (oldest first) instead
+ * of the top of the list or the tail of an unrelated grade.
+ */
+export function sortPlayersByGradeForList(players: Player[]): Player[] {
+  return [...players].sort((a, b) => {
+    const rankDiff = getPlayerGradeRank(a.category) - getPlayerGradeRank(b.category);
+    if (rankDiff !== 0) return rankDiff;
+
+    const aSNo = getPlayerSerialNo(a);
+    const bSNo = getPlayerSerialNo(b);
+    if (aSNo !== null && bSNo !== null && aSNo !== bSNo) return aSNo - bSNo;
+    if (aSNo === null && bSNo !== null) return 1;
+    if (aSNo !== null && bSNo === null) return -1;
+
+    return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+  });
+}
+
 /**
  * Builds rows for players export with detected auction fields.
- * Players are sorted strictly according to Grade: A+ -> A -> B+ -> B -> C -> No Grade.
+ * Rows follow the exact order the roster is rendered in the console: grade block
+ * (A++ -> A+ -> A -> B+ -> B -> C -> no grade) then S.No, with players that have
+ * no serial sitting last inside their grade. Auctions whose roster carries no
+ * serials at all keep the legacy grade + name ordering.
  */
 function buildPlayerRows(auction: Auction, players: Player[], teams: Team[]) {
-  const sortedPlayers = sortPlayersByGrade(players);
+  const hasSerialNumbers = players.some((p) => getPlayerSerialNo(p) !== null);
+  const sortedPlayers = hasSerialNumbers ? sortPlayersByGradeForList(players) : sortPlayersByGrade(players);
 
   const isBniAuction =
     auction.id === "6a8edaddd7ed74151dbafab3" ||
@@ -242,8 +275,6 @@ function buildPlayerRows(auction: Auction, players: Player[], teams: Team[]) {
     "Gender": "center",
     "City / Chapter": "left",
     "Food": "center",
-    "Boxer/Short Size": "center",
-    "Boxer / Short Size": "center",
     "Blood Group": "center",
     "Player Level": "center",
     "Grade / Category": "center",
@@ -274,7 +305,9 @@ function buildPlayerRows(auction: Auction, players: Player[], teams: Team[]) {
     const soldTeamName = p.teamId ? (teamMap.get(p.teamId) || "Sold") : "-";
 
     const row: Record<string, any> = {
-      "S.No": index + 1,
+      // The player's real serial when the roster has one, otherwise the row
+      // position (which is what the console badge falls back to as well).
+      "S.No": getPlayerSerialNo(p) ?? index + 1,
       "Player Name": p.name || "",
       "Phone Number": p.phone || "-",
     };

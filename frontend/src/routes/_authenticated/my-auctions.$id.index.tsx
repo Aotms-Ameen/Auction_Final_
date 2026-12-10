@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { CalendarDays, Copy, Users, Eye, MoreVertical, Pencil, Trash, Share2, UserCheck, FileText, Download, FileSpreadsheet, Shield, RotateCcw, Search, X, Loader2, Check, Award, Gavel } from "lucide-react";
+import { CalendarDays, Copy, Users, Eye, MoreVertical, Pencil, Trash, Share2, UserCheck, FileText, Download, FileSpreadsheet, Shield, RotateCcw, Search, X, Loader2, Check, Award, Gavel, Lock, LockOpen } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useMemo } from "react";
 import * as XLSX from "xlsx";
@@ -33,6 +33,7 @@ import { auctionClient, type Player } from "@/lib/auction-client";
 import { auctionDetailQueryOptions, auctionKeys, teamsQueryOptions } from "@/lib/queries/auctions";
 import { computeTeamStats, formatPoints } from "@/lib/team-stats";
 import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/hooks/useAuth";
 import { useTeams } from "@/hooks/useTeams";
 import { usePlayers, playersQueryOptions } from "@/hooks/usePlayers";
 import { TeamFormModal } from "@/components/auction/TeamFormModal";
@@ -44,7 +45,7 @@ import { ChooseAuctionModeDialog } from "@/components/auction/ChooseAuctionModeD
 import { Countdown } from "@/components/auction/Countdown";
 import { AboutTab } from "@/components/auction/AboutTab";
 import { exportAuctionPDF } from "@/lib/pdf-export";
-import { exportCompleteAuctionExcel, exportPlayersExcel, exportTeamsExcel } from "@/lib/excel-export";
+import { exportCompleteAuctionExcel, exportPlayersExcel, exportTeamsExcel, sortPlayersByGradeForList } from "@/lib/excel-export";
 import { useRealtimeUpdates } from "@/hooks/useRealtimeUpdates";
 import { LiveTrackingRecordModal } from "@/components/auction/LiveTrackingRecordModal";
 
@@ -79,6 +80,8 @@ const TABS = ["TEAMS", "PLAYERS", "MVP", "SPONSORS", "LINK", "ABOUT"];
 function ManageAuctionPage() {
   const { auction: initialAuction } = Route.useLoaderData();
   const { data: auction = initialAuction } = useQuery(auctionDetailQueryOptions(initialAuction.id));
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin" || user?.email === "aotms@aotms.com" || user?.email === "ameen@gmail.com";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("TEAMS");
@@ -108,6 +111,10 @@ function ManageAuctionPage() {
   const soldPlayersCount = players.filter((p) => !!p.teamId || p.auctionRoundStatus === "sold").length;
   const pendingPlayersCount = players.filter((p) => !p.teamId && p.auctionRoundStatus !== "unsold").length;
 
+  const isHunterzAuction =
+    auction.id === "6ae58c64b02d0b36bdfe924b" ||
+    Boolean(auction.name?.toLowerCase().includes("hunterz"));
+
   const filteredPlayersList = useMemo(() => {
     let list = players;
 
@@ -119,16 +126,12 @@ function ManageAuctionPage() {
       list = list.filter((p) => !p.teamId && p.auctionRoundStatus !== "unsold");
     }
 
-    const isHunterzAuction =
-      auction.id === "6ae58c64b02d0b36bdfe924b" ||
-      auction.name?.toLowerCase().includes("hunterz");
-
+    // Grade-grouped ordering (A++ -> A+ -> A -> B+ -> B -> C -> ungraded), with
+    // serial order inside each grade. A player added after the roster was seeded
+    // has no serial yet, so it lands at the bottom of its own grade group instead
+    // of at the very end of the list.
     if (isHunterzAuction) {
-      list = [...list].sort((a, b) => {
-        const aSNo = a.sNo ?? 9999;
-        const bSNo = b.sNo ?? 9999;
-        return aSNo - bSNo;
-      });
+      list = sortPlayersByGradeForList(list);
     }
 
     if (playerSearchQuery.trim()) {
@@ -145,13 +148,31 @@ function ManageAuctionPage() {
     }
 
     return list;
-  }, [players, playerStatusFilter, playerSearchQuery, auction]);
+  }, [players, playerStatusFilter, playerSearchQuery, isHunterzAuction]);
+
+  // Card serial: the seeded serial when the roster has one, otherwise the
+  // player's position in the grade-grouped order (so newly added players are
+  // not labelled as #1 just because the API returns newest first).
+  const displaySNoMap = useMemo(() => {
+    if (!isHunterzAuction) return null;
+    const map = new Map<string, number>();
+    sortPlayersByGradeForList(players).forEach((p, idx) => {
+      const rawSNo = p.sNo ?? p.sportFields?.["sNo"];
+      const explicit = rawSNo === null || rawSNo === undefined || rawSNo === "" ? NaN : Number(rawSNo);
+      map.set(p.id, Number.isNaN(explicit) ? idx + 1 : explicit);
+    });
+    return map;
+  }, [players, isHunterzAuction]);
 
   const [isExportingPlayers, setIsExportingPlayers] = useState(false);
   const [isExportingTeams, setIsExportingTeams] = useState(false);
   const [isSharingPlayerLink, setIsSharingPlayerLink] = useState(false);
   const [isSharingTeamLink, setIsSharingTeamLink] = useState(false);
   const [isRepeatingUnsold, setIsRepeatingUnsold] = useState(false);
+  const [isTogglingRegistration, setIsTogglingRegistration] = useState(false);
+
+  // Missing flag on older auctions means the public links are still open.
+  const registrationOpen = auction.registrationOpen !== false;
 
   function copyCode() {
     navigator.clipboard.writeText(auction.id);
@@ -172,6 +193,24 @@ function ManageAuctionPage() {
     navigator.clipboard.writeText(url);
     toast.success("Team registration link copied to clipboard!");
     setTimeout(() => setIsSharingTeamLink(false), 1200);
+  }
+
+  async function handleToggleRegistration() {
+    const next = !registrationOpen;
+    setIsTogglingRegistration(true);
+    try {
+      await auctionClient.update(auction.id, { registrationOpen: next });
+      await queryClient.invalidateQueries({ queryKey: auctionKeys.detail(auction.id) });
+      toast.success(
+        next
+          ? "Registration link is live again."
+          : "Registration link expired — new entries are now blocked.",
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update registration settings.");
+    } finally {
+      setIsTogglingRegistration(false);
+    }
   }
 
   function handleStartAuction() {
@@ -728,6 +767,30 @@ function ManageAuctionPage() {
                     <><Share2 className="size-4" /> Share Registration Link</>
                   )}
                 </Button>
+                <Button
+                  onClick={handleToggleRegistration}
+                  disabled={isTogglingRegistration}
+                  variant="outline"
+                  title={
+                    registrationOpen
+                      ? "Expire the public player & team registration links"
+                      : "Reopen the public registration links"
+                  }
+                  className={cn(
+                    "gap-2 rounded-full border-2 font-extrabold text-xs transition-all shadow-sm cursor-pointer disabled:opacity-75",
+                    registrationOpen
+                      ? "border-[#f97316]/60 bg-[#162a34] text-[#f97316] hover:bg-[#f97316] hover:text-[#ffffff]"
+                      : "border-emerald-500/60 bg-[#162a34] text-emerald-300 hover:bg-emerald-600 hover:text-white",
+                  )}
+                >
+                  {isTogglingRegistration ? (
+                    <><Loader2 className="size-4 animate-spin" /> Updating...</>
+                  ) : registrationOpen ? (
+                    <><Lock className="size-4" /> Expire registration link</>
+                  ) : (
+                    <><LockOpen className="size-4" /> Reopen registration link</>
+                  )}
+                </Button>
               </div>
             </div>
 
@@ -755,7 +818,8 @@ function ManageAuctionPage() {
             ) : (
               filteredPlayersList.map((player) => {
                 const soldTeam = teams?.find((t) => t.id === player.teamId);
-                const globalSNo = player.sNo ?? (players.findIndex((x) => x.id === player.id) + 1);
+                const globalSNo =
+                  displaySNoMap?.get(player.id) ?? player.sNo ?? (players.findIndex((x) => x.id === player.id) + 1);
 
                 return (
                   <div
@@ -766,6 +830,7 @@ function ManageAuctionPage() {
                       player={player}
                       open={previewPlayerId === player.id}
                       onOpenChange={(open) => !open && setPreviewPlayerId(null)}
+                      onEdit={isAdmin ? () => setEditPlayerId(player.id) : undefined}
                       trigger={
                         <button
                           className="flex flex-1 items-center gap-4 sm:gap-5 text-left hover:opacity-90 transition-opacity min-w-0 pr-8"
@@ -820,11 +885,28 @@ function ManageAuctionPage() {
                                   setGradeModalPlayer(player);
                                 }}
                                 className="px-2.5 py-0.5 rounded-full bg-[#142630] border border-[#38bdf8]/60 text-[#38bdf8] hover:bg-[#38bdf8]/20 hover:text-[#ffffff] transition-all text-xs font-black uppercase flex items-center gap-1 cursor-pointer shadow-sm group/btn"
-                                title="Click to assign or change Grade (A+, A, B+, B, C)"
+                                title="Click to assign or change Grade (A++, A+, A, B+, B, C)"
                               >
                                 <Award className="size-3 text-[#38bdf8] group-hover/btn:scale-110 transition-transform" />
                                 <span>Grade {player.category || "-"}</span>
                               </button>
+                              {isAdmin && (
+                                <>
+                                  <span className="text-[#abb4bd]">·</span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setEditPlayerId(player.id);
+                                    }}
+                                    className="px-2.5 py-0.5 rounded-full bg-[#142630] border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/20 hover:text-[#ffffff] transition-all text-xs font-black uppercase flex items-center gap-1 cursor-pointer shadow-sm group/editbtn"
+                                    title="Edit Player Details (Admin Only)"
+                                  >
+                                    <Pencil className="size-3 text-emerald-400 group-hover/editbtn:scale-110 transition-transform" />
+                                    <span>Edit Details</span>
+                                  </button>
+                                </>
+                              )}
                               <span className="text-[#abb4bd]">·</span>
                               <span className="text-orange-300 font-bold">
                                 {(() => {
@@ -876,9 +958,11 @@ function ManageAuctionPage() {
                         <DropdownMenuItem onSelect={() => setGradeModalPlayer(player)} className="hover:bg-[#2e343a] cursor-pointer text-[#38bdf8]">
                           <Award className="mr-2 size-4 text-[#38bdf8]" /> Assign / Edit Grade
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => setEditPlayerId(player.id)} className="hover:bg-[#2e343a] cursor-pointer">
-                          <Pencil className="mr-2 size-4 text-[#a1b5d8]" /> Edit player
-                        </DropdownMenuItem>
+                        {isAdmin && (
+                          <DropdownMenuItem onSelect={() => setEditPlayerId(player.id)} className="hover:bg-[#2e343a] cursor-pointer text-emerald-300">
+                            <Pencil className="mr-2 size-4 text-emerald-400" /> Edit Player Details
+                          </DropdownMenuItem>
+                        )}
                         <DropdownMenuItem onSelect={() => setChangeTeamPlayer(player)} className="hover:bg-[#2e343a] cursor-pointer">
                           <Shield className="mr-2 size-4 text-[#38bdf8]" /> Change Team
                         </DropdownMenuItem>

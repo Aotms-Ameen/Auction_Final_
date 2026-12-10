@@ -46,9 +46,10 @@ import { usePlayers, playersQueryOptions } from "@/hooks/usePlayers";
 import { useRealtimeUpdates } from "@/hooks/useRealtimeUpdates";
 import { computeTeamStats, formatPoints } from "@/lib/team-stats";
 import { exportAuctionPDF } from "@/lib/pdf-export";
-import { exportCompleteAuctionExcel, exportPlayersExcel, exportTeamsExcel } from "@/lib/excel-export";
+import { exportCompleteAuctionExcel, exportPlayersExcel, exportTeamsExcel, sortPlayersByGradeForList } from "@/lib/excel-export";
 import { auctionClient, type Auction, type Player } from "@/lib/auction-client";
 import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/hooks/useAuth";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { auctionDetailQueryOptions, teamsQueryOptions, auctionKeys } from "@/lib/queries/auctions";
 import { sportTypeLabels, visibilityLabels } from "@/lib/validations/auction";
@@ -193,6 +194,8 @@ function AuctionDetailPage() {
   const navigate = useNavigate();
   const { auction: initialAuction } = Route.useLoaderData();
   const { data: auction = initialAuction } = useQuery(auctionDetailQueryOptions(initialAuction.id));
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin" || user?.email === "aotms@aotms.com" || user?.email === "ameen@gmail.com";
   const queryClient = useQueryClient();
   useRealtimeUpdates(auction?.id);
   const { players, isPending: playersPending, updatePlayer, deletePlayer, isUpdating: playersUpdating } = usePlayers(auction.id);
@@ -226,6 +229,10 @@ function AuctionDetailPage() {
   const soldPlayersCount = players.filter((p) => !!p.teamId || p.auctionRoundStatus === "sold").length;
   const pendingPlayersCount = players.filter((p) => !p.teamId && p.auctionRoundStatus !== "unsold").length;
 
+  const isHunterzAuction =
+    auction.id === "6ae58c64b02d0b36bdfe924b" ||
+    Boolean(auction.name?.toLowerCase().includes("hunterz"));
+
   const filteredPlayersList = useMemo(() => {
     let list = players;
 
@@ -235,6 +242,13 @@ function AuctionDetailPage() {
       list = list.filter((p) => !!p.teamId || p.auctionRoundStatus === "sold");
     } else if (playerStatusFilter === "pending") {
       list = list.filter((p) => !p.teamId && p.auctionRoundStatus !== "unsold");
+    }
+
+    // Grade-grouped ordering (A++ -> A+ -> A -> B+ -> B -> C -> ungraded) with
+    // serial order inside each grade, so a player added after the roster was
+    // seeded (no serial yet) sits at the bottom of its own grade group.
+    if (isHunterzAuction) {
+      list = sortPlayersByGradeForList(list);
     }
 
     if (playerSearchQuery.trim()) {
@@ -251,7 +265,21 @@ function AuctionDetailPage() {
     }
 
     return list;
-  }, [players, playerStatusFilter, playerSearchQuery]);
+  }, [players, playerStatusFilter, playerSearchQuery, isHunterzAuction]);
+
+  // Card serial: the seeded serial when the roster has one, otherwise the
+  // player's position in the grade-grouped order (so newly added players are
+  // not labelled as #1 just because the API returns newest first).
+  const displaySNoMap = useMemo(() => {
+    if (!isHunterzAuction) return null;
+    const map = new Map<string, number>();
+    sortPlayersByGradeForList(players).forEach((p, idx) => {
+      const rawSNo = p.sNo ?? p.sportFields?.["sNo"];
+      const explicit = rawSNo === null || rawSNo === undefined || rawSNo === "" ? NaN : Number(rawSNo);
+      map.set(p.id, Number.isNaN(explicit) ? idx + 1 : explicit);
+    });
+    return map;
+  }, [players, isHunterzAuction]);
 
   function copyCode() {
     navigator.clipboard.writeText(auction.id);
@@ -825,7 +853,8 @@ function AuctionDetailPage() {
             ) : (
               filteredPlayersList.map((player) => {
                 const soldTeam = teams?.find((t) => t.id === player.teamId);
-                const globalSNo = players.findIndex((x) => x.id === player.id) + 1;
+                const globalSNo =
+                  displaySNoMap?.get(player.id) ?? (players.findIndex((x) => x.id === player.id) + 1);
 
                 return (
                   <div
@@ -836,6 +865,7 @@ function AuctionDetailPage() {
                       player={player}
                       open={previewPlayerId === player.id}
                       onOpenChange={(open) => !open && setPreviewPlayerId(null)}
+                      onEdit={isAdmin ? () => setEditPlayerId(player.id) : undefined}
                       trigger={
                         <button 
                           className="flex flex-1 items-center gap-4 sm:gap-5 text-left hover:opacity-90 transition-opacity min-w-0 pr-4 cursor-pointer"
@@ -890,11 +920,28 @@ function AuctionDetailPage() {
                                   setEditPlayer(player);
                                 }}
                                 className="px-2.5 py-0.5 rounded-full bg-[#142630] border border-[#38bdf8]/60 text-[#38bdf8] hover:bg-[#38bdf8]/20 hover:text-[#ffffff] transition-all text-xs font-black uppercase flex items-center gap-1 cursor-pointer shadow-sm group/btn"
-                                title="Click to assign or change Grade (A+, A, B+, B, C)"
+                                title="Click to assign or change Grade (A++, A+, A, B+, B, C)"
                               >
                                 <Award className="size-3 text-[#38bdf8] group-hover/btn:scale-110 transition-transform" />
                                 <span>Grade {player.category || "-"}</span>
                               </button>
+                              {isAdmin && (
+                                <>
+                                  <span className="text-[#5c6875]">·</span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setEditPlayerId(player.id);
+                                    }}
+                                    className="px-2.5 py-0.5 rounded-full bg-[#142630] border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/20 hover:text-[#ffffff] transition-all text-xs font-black uppercase flex items-center gap-1 cursor-pointer shadow-sm group/editbtn"
+                                    title="Edit Player Details (Admin Only)"
+                                  >
+                                    <Pencil className="size-3 text-emerald-400 group-hover/editbtn:scale-110 transition-transform" />
+                                    <span>Edit Details</span>
+                                  </button>
+                                </>
+                              )}
                               {(() => {
                                 const dh = player.sportFields?.["Dominated Hand"] || (player.customData?.startsWith("Dominated Hand: ") ? player.customData.replace("Dominated Hand: ", "") : (player.customData?.includes("BNI") || player.customData?.includes("Family") ? null : player.customData));
                                 if (!dh || dh === "-") return null;
@@ -921,9 +968,11 @@ function AuctionDetailPage() {
                         <DropdownMenuItem onSelect={() => setEditPlayer(player)} className="hover:bg-[#2e343a] cursor-pointer text-[#38bdf8]">
                           <Award className="mr-2 size-4 text-[#38bdf8]" /> Assign / Edit Grade
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => setEditPlayerId(player.id)} className="hover:bg-[#2e343a] cursor-pointer">
-                          <Pencil className="mr-2 size-4 text-[#a1b5d8]" /> Edit player
-                        </DropdownMenuItem>
+                        {isAdmin && (
+                          <DropdownMenuItem onSelect={() => setEditPlayerId(player.id)} className="hover:bg-[#2e343a] cursor-pointer text-emerald-300">
+                            <Pencil className="mr-2 size-4 text-emerald-400" /> Edit Player Details
+                          </DropdownMenuItem>
+                        )}
                         <DropdownMenuItem onSelect={() => setChangeTeamPlayer(player)} className="hover:bg-[#2e343a] cursor-pointer">
                           <Shield className="mr-2 size-4 text-[#38bdf8]" /> Change Team
                         </DropdownMenuItem>

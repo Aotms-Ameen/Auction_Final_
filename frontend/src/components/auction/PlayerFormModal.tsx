@@ -78,6 +78,8 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
   const [jerseySize, setJerseySize] = useState(player?.jerseySize || "");
   const [jerseyName, setJerseyName] = useState(player?.jerseyName || "");
   const [trouserSize, setTrouserSize] = useState(player?.trouserSize || "");
+  const [referenceName, setReferenceName] = useState(player?.sportFields?.["Reference Name"] || "");
+  const [referenceNumber, setReferenceNumber] = useState(player?.sportFields?.["Reference Number"] || "");
   const [grade, setGrade] = useState(player?.category || "");
 
   // Sport Fields (Preserved on edit)
@@ -90,6 +92,9 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
   const isSubmitting = isCreating || isUpdating || isSaving;
 
   const isBadminton = (sportType || "").toLowerCase() === "badminton";
+  const showReferenceFields =
+    auctionId === "6b18f96404d420fb5af1a899" ||
+    Boolean(player?.sportFields?.["Reference Name"] || player?.sportFields?.["Reference Number"]);
   const config = SPORT_CONFIGS[sportType] || SPORT_CONFIGS["cricket"];
 
   const availableRoles = Array.from(
@@ -118,6 +123,8 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       setJerseySize("");
       setJerseyName("");
       setTrouserSize("");
+      setReferenceName("");
+      setReferenceNumber("");
       setGrade("");
       setSportFields({});
     } else if (open && player) {
@@ -147,6 +154,8 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       setJerseySize(player.jerseySize || "");
       setJerseyName(player.jerseyName || "");
       setTrouserSize(player.trouserSize || "");
+      setReferenceName(player.sportFields?.["Reference Name"] || "");
+      setReferenceNumber(player.sportFields?.["Reference Number"] || "");
       setGrade(player.category || "");
       setSportFields(player.sportFields || {});
     }
@@ -306,6 +315,16 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
         toast.error("Please enter jersey size");
         return;
       }
+      if (showReferenceFields) {
+        if (!referenceName.trim()) {
+          toast.error("Please enter reference name");
+          return;
+        }
+        if (!referenceNumber.trim()) {
+          toast.error("Please enter reference number");
+          return;
+        }
+      }
     }
 
     if (player && !isAdmin && !grade.trim()) {
@@ -326,6 +345,12 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
         : {
             "Wicket Keeper": wicketKeeper,
           }),
+      ...(showReferenceFields
+        ? {
+            "Reference Name": referenceName.trim(),
+            "Reference Number": referenceNumber.trim(),
+          }
+        : {}),
     };
 
     const parsedAge = age && !isNaN(Number(age)) ? parseInt(age) : (player?.age ?? 0);
@@ -687,6 +712,42 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
                   className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
+
+              {showReferenceFields && (
+                <>
+                  {/* REFERENCE NAME */}
+                  <div className="space-y-2">
+                    <Label htmlFor="referenceName" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                      REFERENCE NAME {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                    </Label>
+                    <Input
+                      id="referenceName"
+                      placeholder="Enter reference name"
+                      value={referenceName}
+                      onChange={(e) => setReferenceName(e.target.value)}
+                      disabled={isSubmitting || !canEditDetails}
+                      required={!player}
+                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+                    />
+                  </div>
+
+                  {/* REFERENCE NUMBER */}
+                  <div className="space-y-2">
+                    <Label htmlFor="referenceNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                      REFERENCE NUMBER {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                    </Label>
+                    <Input
+                      id="referenceNumber"
+                      placeholder="Enter reference number"
+                      value={referenceNumber}
+                      onChange={(e) => setReferenceNumber(e.target.value)}
+                      disabled={isSubmitting || !canEditDetails}
+                      required={!player}
+                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+                    />
+                  </div>
+                </>
+              )}
 
               {/* GRADE (optional on add, required when a franchise user edits) */}
               <div className="space-y-2">

@@ -56,6 +56,7 @@ function PlayerRegistrationPage() {
   const [phoneError, setPhoneError] = useState("");
   const [position, setPosition] = useState("");
   const [dominatedHand, setDominatedHand] = useState("");
+  const [bowling, setBowling] = useState("");
   const [wicketKeeper, setWicketKeeper] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("");
@@ -102,6 +103,7 @@ function PlayerRegistrationPage() {
     setPhoneError("");
     setPosition("");
     setDominatedHand("");
+    setBowling("");
     setWicketKeeper("");
     setAge("");
     setGender("");
@@ -290,6 +292,10 @@ function PlayerRegistrationPage() {
       toast.error("Please select right/left hand");
       return;
     }
+    if (!isBadminton && !bowling) {
+      toast.error("Please select Bowling (Full Time / Part Time / No Bowling)");
+      return;
+    }
     if (!isBadminton && !wicketKeeper) {
       toast.error("Please select Wicket-Keeper (Yes / No)");
       return;
@@ -348,6 +354,7 @@ function PlayerRegistrationPage() {
             "Blood Group": bloodGroup.trim(),
           }
         : {
+            Bowling: bowling,
             "Wicket Keeper": wicketKeeper,
           }),
     };
@@ -595,21 +602,40 @@ function PlayerRegistrationPage() {
               </div>
 
               {!isBadminton && (
-                /* WICKET-KEEPER */
-                <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                    WICKET-KEEPER <span className="text-red-400 font-bold ml-0.5">*</span>
-                  </Label>
-                  <Select value={wicketKeeper} onValueChange={setWicketKeeper}>
-                    <SelectTrigger className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] focus:ring-[#38bdf8] font-bold">
-                      <SelectValue placeholder="Select Wicket-Keeper" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-xl border-2 border-[#38bdf8]/50 bg-[#142630] text-[#ffffff]">
-                      <SelectItem value="Yes" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Yes</SelectItem>
-                      <SelectItem value="No" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">No</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                <>
+                  {/* BOWLING */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                      BOWLING <span className="text-red-400 font-bold ml-0.5">*</span>
+                    </Label>
+                    <Select value={bowling} onValueChange={setBowling}>
+                      <SelectTrigger className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] focus:ring-[#38bdf8] font-bold">
+                        <SelectValue placeholder="Select Bowling" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-2 border-[#38bdf8]/50 bg-[#142630] text-[#ffffff]">
+                        <SelectItem value="Full Time" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Full Time</SelectItem>
+                        <SelectItem value="Part Time" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Part Time</SelectItem>
+                        <SelectItem value="No Bowling" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">No Bowling</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* WICKET-KEEPER */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                      WICKET-KEEPER <span className="text-red-400 font-bold ml-0.5">*</span>
+                    </Label>
+                    <Select value={wicketKeeper} onValueChange={setWicketKeeper}>
+                      <SelectTrigger className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] focus:ring-[#38bdf8] font-bold">
+                        <SelectValue placeholder="Select Wicket-Keeper" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-2 border-[#38bdf8]/50 bg-[#142630] text-[#ffffff]">
+                        <SelectItem value="Yes" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Yes</SelectItem>
+                        <SelectItem value="No" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">No</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
               )}
 
               {/* AGE */}

@@ -91,6 +91,7 @@ export function PlayerPreviewCard({ player, trigger, open, onOpenChange, onEdit 
               ["Grade", player.category],
               ["Age", player.age],
               ["Hand", player.sportFields?.["Dominated Hand"]],
+              ["Bowling", player.sportFields?.["Bowling"]],
               ["Food", player.food || player.sportFields?.["Food"]],
               ["Blood Group", player.bloodGroup || player.sportFields?.["Blood Group"]],
               ["Jersey Name", player.jerseyName],

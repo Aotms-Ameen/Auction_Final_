@@ -63,6 +63,9 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       (player?.customData?.startsWith("Dominated Hand: ") ? player.customData.replace("Dominated Hand: ", "") : (player?.customData || ""))
     )
   );
+  const [bowling, setBowling] = useState(
+    player?.sportFields?.["Bowling"] || player?.sportFields?.["bowling"] || ""
+  );
   const [wicketKeeper, setWicketKeeper] = useState(
     player?.sportFields?.["Wicket Keeper"] || player?.sportFields?.["wicketKeeper"] || player?.sportFields?.["Wicket-Keeper"] || ""
   );
@@ -115,6 +118,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       setPhoneError("");
       setPosition("");
       setDominatedHand("");
+      setBowling("");
       setWicketKeeper("");
       setAge("");
       setGender("");
@@ -140,6 +144,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
           ? player.customData.replace("Dominated Hand: ", "")
           : player.customData || "");
       setDominatedHand(normalizeHand(rawHand));
+      setBowling(player.sportFields?.["Bowling"] || player.sportFields?.["bowling"] || "");
       setWicketKeeper(
         player.sportFields?.["Wicket Keeper"] || player.sportFields?.["wicketKeeper"] || player.sportFields?.["Wicket-Keeper"] || ""
       );
@@ -276,6 +281,10 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
         toast.error("Please select right/left hand");
         return;
       }
+      if (!isBadminton && !bowling) {
+        toast.error("Please select Bowling (Full Time / Part Time / No Bowling)");
+        return;
+      }
       if (!isBadminton && !wicketKeeper) {
         toast.error("Please select Wicket-Keeper (Yes / No)");
         return;
@@ -344,6 +353,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
             "Blood Group": bloodGroup.trim(),
           }
         : {
+            Bowling: bowling,
             "Wicket Keeper": wicketKeeper,
           }),
       ...(showReferenceFields
@@ -557,21 +567,40 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
               </div>
 
               {!isBadminton && (
-                /* WICKET-KEEPER */
-                <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                    WICKET-KEEPER {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
-                  </Label>
-                  <Select value={wicketKeeper} onValueChange={setWicketKeeper} disabled={isSubmitting || !canEditDetails}>
-                    <SelectTrigger className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] focus:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed">
-                      <SelectValue placeholder="Select Wicket-Keeper" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-xl border-2 border-[#38bdf8]/50 bg-[#142630] text-[#ffffff]">
-                      <SelectItem value="Yes" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Yes</SelectItem>
-                      <SelectItem value="No" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">No</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                <>
+                  {/* BOWLING */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                      BOWLING {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                    </Label>
+                    <Select value={bowling} onValueChange={setBowling} disabled={isSubmitting || !canEditDetails}>
+                      <SelectTrigger className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] focus:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed">
+                        <SelectValue placeholder="Select Bowling" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-2 border-[#38bdf8]/50 bg-[#142630] text-[#ffffff]">
+                        <SelectItem value="Full Time" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Full Time</SelectItem>
+                        <SelectItem value="Part Time" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Part Time</SelectItem>
+                        <SelectItem value="No Bowling" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">No Bowling</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* WICKET-KEEPER */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                      WICKET-KEEPER {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                    </Label>
+                    <Select value={wicketKeeper} onValueChange={setWicketKeeper} disabled={isSubmitting || !canEditDetails}>
+                      <SelectTrigger className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] focus:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed">
+                        <SelectValue placeholder="Select Wicket-Keeper" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-2 border-[#38bdf8]/50 bg-[#142630] text-[#ffffff]">
+                        <SelectItem value="Yes" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Yes</SelectItem>
+                        <SelectItem value="No" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">No</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
               )}
 
               {/* AGE */}

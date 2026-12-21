@@ -92,6 +92,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
   const isSubmitting = isCreating || isUpdating || isSaving;
 
   const isBadminton = (sportType || "").toLowerCase() === "badminton";
+  const hideCityField = auctionId === "6b18f96404d420fb5af1a899";
   const showReferenceFields =
     auctionId === "6b18f96404d420fb5af1a899" ||
     Boolean(player?.sportFields?.["Reference Name"] || player?.sportFields?.["Reference Number"]);
@@ -288,7 +289,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
           toast.error("Please select gender");
           return;
         }
-        if (!city.trim()) {
+        if (!hideCityField && !city.trim()) {
           toast.error("Please enter city");
           return;
         }
@@ -361,7 +362,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       phone: trimmedPhone,
       age: parsedAge,
       gender: isBadminton ? "" : gender,
-      city: isBadminton ? "" : city.trim(),
+      city: isBadminton || hideCityField ? "" : city.trim(),
       food: isBadminton ? food : (player?.food || ""),
       bloodGroup: isBadminton ? bloodGroup.trim() : (player?.bloodGroup || ""),
       jerseySize: jerseySize.trim(),
@@ -610,20 +611,22 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
                   </div>
 
                   {/* CITY */}
-                  <div className="space-y-2">
-                    <Label htmlFor="city" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                      CITY {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
-                    </Label>
-                    <Input
-                      id="city"
-                      placeholder="e.g. Mumbai"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      disabled={isSubmitting || !canEditDetails}
-                      required={!player}
-                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
-                    />
-                  </div>
+                  {!hideCityField && (
+                    <div className="space-y-2">
+                      <Label htmlFor="city" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                        CITY {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                      </Label>
+                      <Input
+                        id="city"
+                        placeholder="e.g. Mumbai"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        disabled={isSubmitting || !canEditDetails}
+                        required={!player}
+                        className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+                      />
+                    </div>
+                  )}
                 </>
               ) : (
                 <>

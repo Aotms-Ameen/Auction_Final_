@@ -59,7 +59,6 @@ function PlayerRegistrationPage() {
   const [wicketKeeper, setWicketKeeper] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("");
-  const [city, setCity] = useState("");
   const [food, setFood] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
   const [jerseySize, setJerseySize] = useState("");
@@ -106,7 +105,6 @@ function PlayerRegistrationPage() {
     setWicketKeeper("");
     setAge("");
     setGender("");
-    setCity("");
     setFood("");
     setBloodGroup("");
     setJerseySize("");
@@ -173,7 +171,6 @@ function PlayerRegistrationPage() {
   }
 
   const isBadminton = (auction.sportType || "").toLowerCase() === "badminton";
-  const showReferenceFields = (auction.id || auctionId) === "6b18f96404d420fb5af1a899";
   const config = SPORT_CONFIGS[auction.sportType] || SPORT_CONFIGS["cricket"];
   const availableRoles = Array.from(
     new Set([
@@ -306,10 +303,6 @@ function PlayerRegistrationPage() {
         toast.error("Please select gender");
         return;
       }
-      if (!city.trim()) {
-        toast.error("Please enter city");
-        return;
-      }
     }
     if (isBadminton) {
       if (!food) {
@@ -333,15 +326,13 @@ function PlayerRegistrationPage() {
       toast.error("Please enter jersey size");
       return;
     }
-    if (showReferenceFields) {
-      if (!referenceName.trim()) {
-        toast.error("Please enter reference name");
-        return;
-      }
-      if (!referenceNumber.trim()) {
-        toast.error("Please enter reference number");
-        return;
-      }
+    if (!referenceName.trim()) {
+      toast.error("Please enter reference name");
+      return;
+    }
+    if (!referenceNumber.trim()) {
+      toast.error("Please enter reference number");
+      return;
     }
 
     const customDataStr = `Dominated Hand: ${dominatedHand}`;
@@ -349,6 +340,8 @@ function PlayerRegistrationPage() {
       ...sportFields,
       role: position,
       "Dominated Hand": dominatedHand,
+      "Reference Name": referenceName.trim(),
+      "Reference Number": referenceNumber.trim(),
       ...(isBadminton
         ? {
             Food: food,
@@ -357,12 +350,6 @@ function PlayerRegistrationPage() {
         : {
             "Wicket Keeper": wicketKeeper,
           }),
-      ...(showReferenceFields
-        ? {
-            "Reference Name": referenceName.trim(),
-            "Reference Number": referenceNumber.trim(),
-          }
-        : {}),
     };
 
     const input: PlayerInput = {
@@ -371,7 +358,7 @@ function PlayerRegistrationPage() {
       phone: trimmedPhone,
       age: parseInt(age),
       gender: isBadminton ? "" : gender,
-      city: isBadminton ? "" : city.trim(),
+      city: "",
       ...(isBadminton
         ? {
             food,
@@ -660,22 +647,6 @@ function PlayerRegistrationPage() {
                       </SelectContent>
                     </Select>
                   </div>
-
-                  {/* CITY */}
-                  <div className="space-y-2">
-                    <Label htmlFor="city" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                      CITY <span className="text-red-400 font-bold ml-0.5">*</span>
-                    </Label>
-                    <Input
-                      id="city"
-                      placeholder="e.g. Mumbai"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      disabled={registerMutation.isPending}
-                      required
-                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold"
-                    />
-                  </div>
                 </>
               ) : (
                 <>
@@ -765,41 +736,37 @@ function PlayerRegistrationPage() {
                 />
               </div>
 
-              {showReferenceFields && (
-                <>
-                  {/* REFERENCE NAME */}
-                  <div className="space-y-2">
-                    <Label htmlFor="referenceName" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                      REFERENCE NAME <span className="text-red-400 font-bold ml-0.5">*</span>
-                    </Label>
-                    <Input
-                      id="referenceName"
-                      placeholder="Enter reference name"
-                      value={referenceName}
-                      onChange={(e) => setReferenceName(e.target.value)}
-                      disabled={registerMutation.isPending}
-                      required
-                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold"
-                    />
-                  </div>
+              {/* REFERENCE NAME */}
+              <div className="space-y-2">
+                <Label htmlFor="referenceName" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                  REFERENCE NAME <span className="text-red-400 font-bold ml-0.5">*</span>
+                </Label>
+                <Input
+                  id="referenceName"
+                  placeholder="Enter reference name"
+                  value={referenceName}
+                  onChange={(e) => setReferenceName(e.target.value)}
+                  disabled={registerMutation.isPending}
+                  required
+                  className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold"
+                />
+              </div>
 
-                  {/* REFERENCE NUMBER */}
-                  <div className="space-y-2">
-                    <Label htmlFor="referenceNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                      REFERENCE NUMBER <span className="text-red-400 font-bold ml-0.5">*</span>
-                    </Label>
-                    <Input
-                      id="referenceNumber"
-                      placeholder="Enter reference number"
-                      value={referenceNumber}
-                      onChange={(e) => setReferenceNumber(e.target.value)}
-                      disabled={registerMutation.isPending}
-                      required
-                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold"
-                    />
-                  </div>
-                </>
-              )}
+              {/* REFERENCE NUMBER */}
+              <div className="space-y-2">
+                <Label htmlFor="referenceNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                  REFERENCE NUMBER <span className="text-red-400 font-bold ml-0.5">*</span>
+                </Label>
+                <Input
+                  id="referenceNumber"
+                  placeholder="Enter reference number"
+                  value={referenceNumber}
+                  onChange={(e) => setReferenceNumber(e.target.value)}
+                  disabled={registerMutation.isPending}
+                  required
+                  className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold"
+                />
+              </div>
 
             </div>
 

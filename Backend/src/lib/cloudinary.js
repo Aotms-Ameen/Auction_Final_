@@ -10,7 +10,12 @@ async function uploadBase64Image(base64Str, folder = "pitchbid") {
   if (!base64Str) return null;
   // If it's already a URL (e.g. updating a player but not changing their photo), just return it
   if (base64Str.startsWith("http")) return base64Str;
-  
+
+  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+    console.warn("Cloudinary credentials missing; storing base64 image directly.");
+    return base64Str;
+  }
+
   try {
     const result = await cloudinary.uploader.upload(base64Str, {
       folder,
@@ -21,8 +26,8 @@ async function uploadBase64Image(base64Str, folder = "pitchbid") {
     });
     return result.secure_url;
   } catch (error) {
-    console.error("Cloudinary upload failed:", error);
-    throw new Error("Image upload failed");
+    console.error("Cloudinary upload failed, falling back to inline base64:", error?.message || error);
+    return base64Str;
   }
 }
 

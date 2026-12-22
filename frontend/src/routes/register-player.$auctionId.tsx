@@ -466,7 +466,17 @@ function PlayerRegistrationPage() {
             )}
           </div>
           <h1 className="text-3xl font-black sm:text-5xl mb-3 tracking-tight drop-shadow-md uppercase text-[#ffffff]">PLAYER REGISTRATION</h1>
-          <p className="text-base sm:text-lg text-[#f2e9dc]/80 font-medium tracking-wide">Register as a player for <span className="text-[#38bdf8] font-black">{auction.name}</span></p>
+          <p className="text-base sm:text-lg text-[#f2e9dc]/80 font-medium tracking-wide">
+            Register as a player for{" "}
+            <span className="text-[#38bdf8] font-black">
+              {(auction.id || auctionId) === "6b18f96404d420fb5af1a899" ? "Panthers B League Season 2" : auction.name}
+            </span>
+          </p>
+          {(auction.id || auctionId) === "6b18f96404d420fb5af1a899" && (
+            <p className="mt-1.5 text-sm sm:text-base font-bold text-[#f97316] tracking-wide">
+              Jan 23,24,26,30&amp;31
+            </p>
+          )}
         </div>
       </section>
 

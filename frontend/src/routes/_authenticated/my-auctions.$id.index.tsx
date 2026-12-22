@@ -181,7 +181,10 @@ function ManageAuctionPage() {
 
   function handleSharePlayerForm() {
     setIsSharingPlayerLink(true);
-    const url = `${window.location.origin}/register-player/${auction.id}`;
+    const url =
+      auction.id === "6b18f96404d420fb5af1a899"
+        ? `${window.location.origin}/panthers-b-league-player-registration`
+        : `${window.location.origin}/register-player/${auction.id}`;
     navigator.clipboard.writeText(url);
     toast.success("Player registration link copied to clipboard!");
     setTimeout(() => setIsSharingPlayerLink(false), 1200);

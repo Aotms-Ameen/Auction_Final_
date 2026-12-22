@@ -294,7 +294,10 @@ function AuctionDetailPage() {
   }
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const playerRegUrl = `${origin}/register-player/${auction.id}`;
+  const playerRegUrl =
+    auction.id === "6b18f96404d420fb5af1a899"
+      ? `${origin}/panthers-b-league-player-registration`
+      : `${origin}/register-player/${auction.id}`;
   const teamRegUrl = `${origin}/register-team/${auction.id}`;
   const publicAuctionUrl = `${origin}/auctions/${auction.id}`;
 

@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PanthersBLeaguePlayerRegistrationRouteImport } from './routes/panthers-b-league-player-registration'
+import { Route as PlayerRegistrationRouteImport } from './routes/player-registration'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAuctioneerRouteImport } from './routes/_authenticated/auctioneer'
@@ -43,6 +45,17 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PanthersBLeaguePlayerRegistrationRoute =
+  PanthersBLeaguePlayerRegistrationRouteImport.update({
+    id: '/panthers-b-league-player-registration',
+    path: '/panthers-b-league-player-registration',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerRegistrationRoute = PlayerRegistrationRouteImport.update({
+  id: '/player-registration',
+  path: '/player-registration',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -147,6 +160,8 @@ const AuthenticatedMyAuctionsIdTeamsTeamIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/panthers-b-league-player-registration': typeof PanthersBLeaguePlayerRegistrationRoute
+  '/player-registration': typeof PlayerRegistrationRoute
   '/pricing': typeof PricingRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/auctioneer': typeof AuthenticatedAuctioneerRoute
@@ -169,6 +184,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/panthers-b-league-player-registration': typeof PanthersBLeaguePlayerRegistrationRoute
+  '/player-registration': typeof PlayerRegistrationRoute
   '/pricing': typeof PricingRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/auctioneer': typeof AuthenticatedAuctioneerRoute
@@ -193,6 +210,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/panthers-b-league-player-registration': typeof PanthersBLeaguePlayerRegistrationRoute
+  '/player-registration': typeof PlayerRegistrationRoute
   '/pricing': typeof PricingRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/auctioneer': typeof AuthenticatedAuctioneerRoute
@@ -217,6 +236,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/panthers-b-league-player-registration'
+    | '/player-registration'
     | '/pricing'
     | '/admin'
     | '/auctioneer'
@@ -239,6 +260,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/panthers-b-league-player-registration'
+    | '/player-registration'
     | '/pricing'
     | '/admin'
     | '/auctioneer'
@@ -262,6 +285,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/panthers-b-league-player-registration'
+    | '/player-registration'
     | '/pricing'
     | '/_authenticated/admin'
     | '/_authenticated/auctioneer'
@@ -286,6 +311,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  PanthersBLeaguePlayerRegistrationRoute: typeof PanthersBLeaguePlayerRegistrationRoute
+  PlayerRegistrationRoute: typeof PlayerRegistrationRoute
   PricingRoute: typeof PricingRoute
   LiveAuctionIdRoute: typeof LiveAuctionIdRoute
   RegisterPlayerAuctionIdRoute: typeof RegisterPlayerAuctionIdRoute
@@ -313,6 +340,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/panthers-b-league-player-registration': {
+      id: '/panthers-b-league-player-registration'
+      path: '/panthers-b-league-player-registration'
+      fullPath: '/panthers-b-league-player-registration'
+      preLoaderRoute: typeof PanthersBLeaguePlayerRegistrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-registration': {
+      id: '/player-registration'
+      path: '/player-registration'
+      fullPath: '/player-registration'
+      preLoaderRoute: typeof PlayerRegistrationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -499,6 +540,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  PanthersBLeaguePlayerRegistrationRoute:
+    PanthersBLeaguePlayerRegistrationRoute,
+  PlayerRegistrationRoute: PlayerRegistrationRoute,
   PricingRoute: PricingRoute,
   LiveAuctionIdRoute: LiveAuctionIdRoute,
   RegisterPlayerAuctionIdRoute: RegisterPlayerAuctionIdRoute,

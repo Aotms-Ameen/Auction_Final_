@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-import { auctionClient, PlayerInput } from "@/lib/auction-client";
+import { auctionClient, type Auction, type PlayerInput } from "@/lib/auction-client";
 import { auctionDetailQueryOptions } from "@/lib/queries/auctions";
 import { usePlayers } from "@/hooks/usePlayers";
 import { SPORT_CONFIGS } from "@/lib/validations/player";
@@ -38,12 +38,21 @@ export const Route = createFileRoute("/register-player/$auctionId")({
 function PlayerRegistrationPage() {
   const loaderData = Route.useLoaderData();
   const { auctionId } = Route.useParams();
+  return <PlayerRegistrationView auctionId={auctionId} initialAuction={loaderData?.auction ?? undefined} />;
+}
 
+export function PlayerRegistrationView({
+  auctionId,
+  initialAuction,
+}: {
+  auctionId: string;
+  initialAuction?: Auction | undefined;
+}) {
   // Load the auction with fallback and auto-retry
   const { data: auction, isPending, isError, refetch } = useQuery({
     queryKey: ["public-auction", auctionId],
     queryFn: () => auctionClient.getById(auctionId),
-    initialData: loaderData?.auction ?? undefined,
+    initialData: initialAuction,
     retry: 2,
   });
 
@@ -173,6 +182,8 @@ function PlayerRegistrationPage() {
   }
 
   const isBadminton = (auction.sportType || "").toLowerCase() === "badminton";
+  const isPanthersSeason2 = (auction.id || auctionId) === "6b18f96404d420fb5af1a899";
+  const displayAuctionName = isPanthersSeason2 ? "Panthers B League Season 2" : auction.name;
   const config = SPORT_CONFIGS[auction.sportType] || SPORT_CONFIGS["cricket"];
   const availableRoles = Array.from(
     new Set([
@@ -405,7 +416,7 @@ function PlayerRegistrationPage() {
             "radial-gradient(ellipse at 50% 15%, #1e3a45 0%, #162a32 45%, #101c22 80%, #0c1417 100%)",
         }}
       >
-        <RegistrationHeader auctionName={auction.name} />
+        <RegistrationHeader auctionName={displayAuctionName} />
         <main className="flex-1 flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-[#162a34]/95 rounded-3xl p-8 text-center border-2 border-emerald-400 shadow-[0_20px_60px_rgba(15,35,45,0.9)] backdrop-blur-xl">
             <div className="mx-auto size-16 bg-emerald-950/80 text-emerald-400 border-2 border-emerald-400 rounded-full flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(16,185,129,0.5)]">
@@ -413,7 +424,7 @@ function PlayerRegistrationPage() {
             </div>
             <h2 className="text-2xl font-black text-[#ffffff] mb-2 tracking-tight drop-shadow-sm">Registration Complete!</h2>
             <p className="text-[#f2e9dc]/80 mb-2 font-medium">
-              You have successfully registered for <strong className="text-[#38bdf8]">{auction.name}</strong>.
+              You have successfully registered for <strong className="text-[#38bdf8]">{displayAuctionName}</strong>.
             </p>
             <p className="text-xs text-[#38bdf8]/90 mb-6 font-medium">
               Your details have been submitted securely to the auction organizers.
@@ -440,7 +451,7 @@ function PlayerRegistrationPage() {
           "radial-gradient(ellipse at 50% 15%, #1e3a45 0%, #162a32 45%, #101c22 80%, #0c1417 100%)",
       }}
     >
-      <RegistrationHeader auctionName={auction.name} />
+      <RegistrationHeader auctionName={displayAuctionName} />
 
       {/* Hero Section */}
       <section className="relative isolate overflow-hidden">
@@ -456,23 +467,21 @@ function PlayerRegistrationPage() {
             {auction.coverImage ? (
               <img
                 src={auction.coverImage}
-                alt={auction.name}
+                alt={displayAuctionName}
                 className="size-24 sm:size-28 rounded-2xl border-2 border-[#38bdf8]/60 shadow-xl object-cover bg-muted shrink-0"
               />
             ) : (
               <div className="size-24 sm:size-28 rounded-2xl border-2 border-[#38bdf8]/60 shadow-xl bg-[#142630] flex items-center justify-center shrink-0">
-                <span className="text-2xl sm:text-3xl font-black text-[#38bdf8]">{auction.name.substring(0, 2).toUpperCase()}</span>
+                <span className="text-2xl sm:text-3xl font-black text-[#38bdf8]">{displayAuctionName.substring(0, 2).toUpperCase()}</span>
               </div>
             )}
           </div>
           <h1 className="text-3xl font-black sm:text-5xl mb-3 tracking-tight drop-shadow-md uppercase text-[#ffffff]">PLAYER REGISTRATION</h1>
           <p className="text-base sm:text-lg text-[#f2e9dc]/80 font-medium tracking-wide">
             Register as a player for{" "}
-            <span className="text-[#38bdf8] font-black">
-              {(auction.id || auctionId) === "6b18f96404d420fb5af1a899" ? "Panthers B League Season 2" : auction.name}
-            </span>
+            <span className="text-[#38bdf8] font-black">{displayAuctionName}</span>
           </p>
-          {(auction.id || auctionId) === "6b18f96404d420fb5af1a899" && (
+          {isPanthersSeason2 && (
             <p className="mt-1.5 text-sm sm:text-base font-bold text-[#f97316] tracking-wide">
               Jan 23,24,26,30&amp;31
             </p>

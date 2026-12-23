@@ -22,6 +22,7 @@ import { auctionDetailQueryOptions } from "@/lib/queries/auctions";
 import { usePlayers } from "@/hooks/usePlayers";
 import { SPORT_CONFIGS } from "@/lib/validations/player";
 import stadiumImg from "@/assets/stadium-band.jpg";
+import panthersPaymentQr from "@/assets/panthers-payment-qr.jpg";
 
 export const Route = createFileRoute("/register-player/$auctionId")({
   loader: async ({ params, context }) => {
@@ -77,6 +78,7 @@ export function PlayerRegistrationView({
   const [trouserSize, setTrouserSize] = useState("");
   const [referenceName, setReferenceName] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
+  const [utrNumber, setUtrNumber] = useState("");
 
   const [sportFields, setSportFields] = useState<Record<string, any>>({});
 
@@ -125,6 +127,7 @@ export function PlayerRegistrationView({
     setTrouserSize("");
     setReferenceName("");
     setReferenceNumber("");
+    setUtrNumber("");
     setSportFields({});
   };
 
@@ -357,6 +360,10 @@ export function PlayerRegistrationView({
       toast.error("Please enter referred person contact number");
       return;
     }
+    if (isPanthersSeason2 && !/^\d{12}$/.test(utrNumber.trim())) {
+      toast.error("Please enter a valid 12-digit UTR ID (numbers only)");
+      return;
+    }
 
     const customDataStr = `Dominated Hand: ${dominatedHand}`;
     const updatedSportFields = {
@@ -399,8 +406,8 @@ export function PlayerRegistrationView({
       baseValue: 0,
       category: "",
       playerLevel: "",
-      paymentMode: "",
-      utrNumber: "",
+      paymentMode: isPanthersSeason2 ? "PhonePe / UPI" : "",
+      utrNumber: isPanthersSeason2 ? utrNumber.trim() : "",
       paymentImage: null,
     };
 
@@ -838,6 +845,44 @@ export function PlayerRegistrationView({
               </div>
 
             </div>
+
+            {isPanthersSeason2 && (
+              <div className="space-y-4 rounded-2xl border-2 border-[#38bdf8]/40 bg-[#142630]/70 p-5 text-center">
+                <div>
+                  <h2 className="text-sm font-black uppercase tracking-wider text-[#38bdf8]">Payment</h2>
+                  <p className="mt-1 text-xs font-medium text-[#f2e9dc]/80">
+                    Scan the QR code to complete the payment, then enter your 12-digit UTR ID below.
+                  </p>
+                </div>
+                <img
+                  src={panthersPaymentQr}
+                  alt="PhonePe payment QR code"
+                  className="mx-auto w-64 max-w-full rounded-xl bg-white object-contain p-2 shadow-md"
+                />
+                <div className="space-y-2 text-left max-w-md mx-auto">
+                  <Label htmlFor="utrNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                    UTR ID (12 DIGITS) <span className="text-red-400 font-bold ml-0.5">*</span>
+                  </Label>
+                  <Input
+                    id="utrNumber"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="\d{12}"
+                    minLength={12}
+                    maxLength={12}
+                    placeholder="Enter 12-digit UTR ID"
+                    value={utrNumber}
+                    onChange={(e) => setUtrNumber(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                    disabled={registerMutation.isPending}
+                    required
+                    className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold tracking-wider"
+                  />
+                  <p className="text-[11px] font-semibold text-[#abb4bd]">
+                    {utrNumber.length}/12 digits entered (numbers only)
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="pt-4">
               <Button

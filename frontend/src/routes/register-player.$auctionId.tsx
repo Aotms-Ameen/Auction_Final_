@@ -71,6 +71,7 @@ export function PlayerRegistrationView({
   const [gender, setGender] = useState("");
   const [food, setFood] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
+  const [cricheroesNumber, setCricheroesNumber] = useState("");
   const [jerseySize, setJerseySize] = useState("");
   const [jerseyName, setJerseyName] = useState("");
   const [trouserSize, setTrouserSize] = useState("");
@@ -118,6 +119,7 @@ export function PlayerRegistrationView({
     setGender("");
     setFood("");
     setBloodGroup("");
+    setCricheroesNumber("");
     setJerseySize("");
     setJerseyName("");
     setTrouserSize("");
@@ -320,16 +322,20 @@ export function PlayerRegistrationView({
         toast.error("Please select gender");
         return;
       }
+      if (!cricheroesNumber.trim()) {
+        toast.error("Please enter CricHeroes number");
+        return;
+      }
     }
     if (isBadminton) {
       if (!food) {
         toast.error("Please select food preference (Veg / Non-Veg)");
         return;
       }
-      if (!bloodGroup.trim()) {
-        toast.error("Please enter blood group");
-        return;
-      }
+    }
+    if (!bloodGroup.trim()) {
+      toast.error("Please enter blood group");
+      return;
     }
     if (!jerseyName.trim()) {
       toast.error("Please enter jersey name");
@@ -359,14 +365,15 @@ export function PlayerRegistrationView({
       "Dominated Hand": dominatedHand,
       "Referred Person Name": referenceName.trim(),
       "Referred Person Contact Number": referenceNumber.trim(),
+      "Blood Group": bloodGroup.trim(),
       ...(isBadminton
         ? {
             Food: food,
-            "Blood Group": bloodGroup.trim(),
           }
         : {
             Bowling: bowling,
             "Wicket Keeper": wicketKeeper,
+            "CricHeroes Number": cricheroesNumber.trim(),
           }),
     };
 
@@ -377,10 +384,10 @@ export function PlayerRegistrationView({
       age: parseInt(age),
       gender: isBadminton ? "" : gender,
       city: "",
+      bloodGroup: bloodGroup.trim(),
       ...(isBadminton
         ? {
             food,
-            bloodGroup: bloodGroup.trim(),
           }
         : {}),
       jerseySize: jerseySize.trim(),
@@ -693,6 +700,22 @@ export function PlayerRegistrationView({
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {/* CRICHEROES NUMBER */}
+                  <div className="space-y-2">
+                    <Label htmlFor="cricheroesNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                      CRICHEROES NUMBER <span className="text-red-400 font-bold ml-0.5">*</span>
+                    </Label>
+                    <Input
+                      id="cricheroesNumber"
+                      placeholder="Enter CricHeroes number"
+                      value={cricheroesNumber}
+                      onChange={(e) => setCricheroesNumber(e.target.value)}
+                      disabled={registerMutation.isPending}
+                      required
+                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold"
+                    />
+                  </div>
                 </>
               ) : (
                 <>
@@ -715,24 +738,24 @@ export function PlayerRegistrationView({
                       </SelectContent>
                     </Select>
                   </div>
-
-                  {/* BLOOD GROUP */}
-                  <div className="space-y-2">
-                    <Label htmlFor="bloodGroup" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                      BLOOD GROUP <span className="text-red-400 font-bold ml-0.5">*</span>
-                    </Label>
-                    <Input
-                      id="bloodGroup"
-                      placeholder="e.g. O+, A+, B+, AB+"
-                      value={bloodGroup}
-                      onChange={(e) => setBloodGroup(e.target.value)}
-                      disabled={registerMutation.isPending}
-                      required
-                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold"
-                    />
-                  </div>
                 </>
               )}
+
+              {/* BLOOD GROUP */}
+              <div className="space-y-2">
+                <Label htmlFor="bloodGroup" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                  BLOOD GROUP <span className="text-red-400 font-bold ml-0.5">*</span>
+                </Label>
+                <Input
+                  id="bloodGroup"
+                  placeholder="e.g. O+, A+, B+, AB+"
+                  value={bloodGroup}
+                  onChange={(e) => setBloodGroup(e.target.value)}
+                  disabled={registerMutation.isPending}
+                  required
+                  className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold"
+                />
+              </div>
 
               {/* JERSEY NAME */}
               <div className="space-y-2">

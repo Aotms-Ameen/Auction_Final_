@@ -94,6 +94,7 @@ export function PlayerPreviewCard({ player, trigger, open, onOpenChange, onEdit 
               ["Bowling", player.sportFields?.["Bowling"]],
               ["Food", player.food || player.sportFields?.["Food"]],
               ["Blood Group", player.bloodGroup || player.sportFields?.["Blood Group"]],
+              ["CricHeroes Number", player.sportFields?.["CricHeroes Number"]],
               ["Jersey Name", player.jerseyName],
               ["Jersey Number", player.trouserSize],
               ["Jersey Size", player.jerseySize],

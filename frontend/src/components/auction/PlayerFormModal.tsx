@@ -78,6 +78,9 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
   const [bloodGroup, setBloodGroup] = useState(
     player?.bloodGroup || player?.sportFields?.["Blood Group"] || player?.sportFields?.["bloodGroup"] || ""
   );
+  const [cricheroesNumber, setCricheroesNumber] = useState(
+    player?.sportFields?.["CricHeroes Number"] || ""
+  );
   const [jerseySize, setJerseySize] = useState(player?.jerseySize || "");
   const [jerseyName, setJerseyName] = useState(player?.jerseyName || "");
   const [trouserSize, setTrouserSize] = useState(player?.trouserSize || "");
@@ -134,6 +137,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       setCity("");
       setFood("");
       setBloodGroup("");
+      setCricheroesNumber("");
       setJerseySize("");
       setJerseyName("");
       setTrouserSize("");
@@ -166,6 +170,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       setCity(player.city || "");
       setFood(player.food || player.sportFields?.["Food"] || player.sportFields?.["food"] || "");
       setBloodGroup(player.bloodGroup || player.sportFields?.["Blood Group"] || player.sportFields?.["bloodGroup"] || "");
+      setCricheroesNumber(player.sportFields?.["CricHeroes Number"] || "");
       setJerseySize(player.jerseySize || "");
       setJerseyName(player.jerseyName || "");
       setTrouserSize(player.trouserSize || "");
@@ -311,16 +316,20 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
           toast.error("Please enter city");
           return;
         }
+        if (!cricheroesNumber.trim()) {
+          toast.error("Please enter CricHeroes number");
+          return;
+        }
       }
       if (isBadminton) {
         if (!food) {
           toast.error("Please select food preference (Veg / Non-Veg)");
           return;
         }
-        if (!bloodGroup.trim()) {
-          toast.error("Please enter blood group");
-          return;
-        }
+      }
+      if (!bloodGroup.trim()) {
+        toast.error("Please enter blood group");
+        return;
       }
       if (!jerseyName.trim()) {
         toast.error("Please enter jersey name");
@@ -356,14 +365,15 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       ...sportFields,
       role: position,
       "Dominated Hand": dominatedHand,
+      "Blood Group": bloodGroup.trim(),
       ...(isBadminton
         ? {
             Food: food,
-            "Blood Group": bloodGroup.trim(),
           }
         : {
             Bowling: bowling,
             "Wicket Keeper": wicketKeeper,
+            "CricHeroes Number": cricheroesNumber.trim(),
           }),
       ...(showReferenceFields
         ? {
@@ -383,7 +393,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       gender: isBadminton ? "" : gender,
       city: isBadminton || hideCityField ? "" : city.trim(),
       food: isBadminton ? food : (player?.food || ""),
-      bloodGroup: isBadminton ? bloodGroup.trim() : (player?.bloodGroup || ""),
+      bloodGroup: bloodGroup.trim(),
       jerseySize: jerseySize.trim(),
       jerseyName: jerseyName.trim(),
       trouserSize: trouserSize.trim(),
@@ -666,6 +676,22 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
                       />
                     </div>
                   )}
+
+                  {/* CRICHEROES NUMBER */}
+                  <div className="space-y-2">
+                    <Label htmlFor="cricheroesNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                      CRICHEROES NUMBER {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                    </Label>
+                    <Input
+                      id="cricheroesNumber"
+                      placeholder="Enter CricHeroes number"
+                      value={cricheroesNumber}
+                      onChange={(e) => setCricheroesNumber(e.target.value)}
+                      disabled={isSubmitting || !canEditDetails}
+                      required={!player}
+                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+                    />
+                  </div>
                 </>
               ) : (
                 <>
@@ -688,24 +714,24 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
                       </SelectContent>
                     </Select>
                   </div>
-
-                  {/* BLOOD GROUP */}
-                  <div className="space-y-2">
-                    <Label htmlFor="bloodGroup" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                      BLOOD GROUP {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
-                    </Label>
-                    <Input
-                      id="bloodGroup"
-                      placeholder="e.g. O+, A+, B+, AB+"
-                      value={bloodGroup}
-                      onChange={(e) => setBloodGroup(e.target.value)}
-                      disabled={isSubmitting || !canEditDetails}
-                      required={!player}
-                      className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
-                    />
-                  </div>
                 </>
               )}
+
+              {/* BLOOD GROUP */}
+              <div className="space-y-2">
+                <Label htmlFor="bloodGroup" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
+                  BLOOD GROUP {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                </Label>
+                <Input
+                  id="bloodGroup"
+                  placeholder="e.g. O+, A+, B+, AB+"
+                  value={bloodGroup}
+                  onChange={(e) => setBloodGroup(e.target.value)}
+                  disabled={isSubmitting || !canEditDetails}
+                  required={!player}
+                  className="rounded-xl border-2 border-[#38bdf8]/40 bg-[#142630]/90 text-[#ffffff] placeholder:text-[#8f9ba7]/50 focus-visible:ring-[#38bdf8] font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+                />
+              </div>
 
               {/* JERSEY NAME */}
               <div className="space-y-2">

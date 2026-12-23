@@ -97,8 +97,8 @@ export function PlayerPreviewCard({ player, trigger, open, onOpenChange, onEdit 
               ["Jersey Name", player.jerseyName],
               ["Jersey Number", player.trouserSize],
               ["Jersey Size", player.jerseySize],
-              ["Reference Name", player.sportFields?.["Reference Name"]],
-              ["Reference Number", player.sportFields?.["Reference Number"]],
+              ["Referred Person Name", player.sportFields?.["Referred Person Name"] || player.sportFields?.["Reference Name"]],
+              ["Referred Person Contact Number", player.sportFields?.["Referred Person Contact Number"] || player.sportFields?.["Reference Number"]],
             ]
               .filter(([, value]) => value)
               .map(([label, value]) => (

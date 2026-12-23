@@ -304,7 +304,7 @@ export function PlayerRegistrationView({
       return;
     }
     if (!isBadminton && !bowling) {
-      toast.error("Please select Bowling (Full Time / Part Time / No Bowling)");
+      toast.error("Please select Bowling (Fast / Medium / Spin)");
       return;
     }
     if (!isBadminton && !wicketKeeper) {
@@ -344,11 +344,11 @@ export function PlayerRegistrationView({
       return;
     }
     if (!referenceName.trim()) {
-      toast.error("Please enter reference name");
+      toast.error("Please enter referred person name");
       return;
     }
     if (!referenceNumber.trim()) {
-      toast.error("Please enter reference number");
+      toast.error("Please enter referred person contact number");
       return;
     }
 
@@ -357,8 +357,8 @@ export function PlayerRegistrationView({
       ...sportFields,
       role: position,
       "Dominated Hand": dominatedHand,
-      "Reference Name": referenceName.trim(),
-      "Reference Number": referenceNumber.trim(),
+      "Referred Person Name": referenceName.trim(),
+      "Referred Person Contact Number": referenceNumber.trim(),
       ...(isBadminton
         ? {
             Food: food,
@@ -632,8 +632,9 @@ export function PlayerRegistrationView({
                         <SelectValue placeholder="Select Bowling" />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl border-2 border-[#38bdf8]/50 bg-[#142630] text-[#ffffff]">
-                        <SelectItem value="Full Time" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Full Time</SelectItem>
-                        <SelectItem value="Part Time" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Part Time</SelectItem>
+                        <SelectItem value="Fast" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Fast</SelectItem>
+                        <SelectItem value="Medium" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Medium</SelectItem>
+                        <SelectItem value="Spin" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Spin</SelectItem>
                         <SelectItem value="No Bowling" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">No Bowling</SelectItem>
                       </SelectContent>
                     </Select>
@@ -781,14 +782,14 @@ export function PlayerRegistrationView({
                 />
               </div>
 
-              {/* REFERENCE NAME */}
+              {/* REFERRED PERSON NAME */}
               <div className="space-y-2">
                 <Label htmlFor="referenceName" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                  REFERENCE NAME <span className="text-red-400 font-bold ml-0.5">*</span>
+                  REFERRED PERSON NAME <span className="text-red-400 font-bold ml-0.5">*</span>
                 </Label>
                 <Input
                   id="referenceName"
-                  placeholder="Enter reference name"
+                  placeholder="Enter referred person name"
                   value={referenceName}
                   onChange={(e) => setReferenceName(e.target.value)}
                   disabled={registerMutation.isPending}
@@ -797,14 +798,14 @@ export function PlayerRegistrationView({
                 />
               </div>
 
-              {/* REFERENCE NUMBER */}
+              {/* REFERRED PERSON CONTACT NUMBER */}
               <div className="space-y-2">
                 <Label htmlFor="referenceNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                  REFERENCE NUMBER <span className="text-red-400 font-bold ml-0.5">*</span>
+                  REFERRED PERSON CONTACT NUMBER <span className="text-red-400 font-bold ml-0.5">*</span>
                 </Label>
                 <Input
                   id="referenceNumber"
-                  placeholder="Enter reference number"
+                  placeholder="Enter referred person contact number"
                   value={referenceNumber}
                   onChange={(e) => setReferenceNumber(e.target.value)}
                   disabled={registerMutation.isPending}

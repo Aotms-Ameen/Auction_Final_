@@ -81,8 +81,12 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
   const [jerseySize, setJerseySize] = useState(player?.jerseySize || "");
   const [jerseyName, setJerseyName] = useState(player?.jerseyName || "");
   const [trouserSize, setTrouserSize] = useState(player?.trouserSize || "");
-  const [referenceName, setReferenceName] = useState(player?.sportFields?.["Reference Name"] || "");
-  const [referenceNumber, setReferenceNumber] = useState(player?.sportFields?.["Reference Number"] || "");
+  const [referenceName, setReferenceName] = useState(
+    player?.sportFields?.["Referred Person Name"] || player?.sportFields?.["Reference Name"] || ""
+  );
+  const [referenceNumber, setReferenceNumber] = useState(
+    player?.sportFields?.["Referred Person Contact Number"] || player?.sportFields?.["Reference Number"] || ""
+  );
   const [grade, setGrade] = useState(player?.category || "");
 
   // Sport Fields (Preserved on edit)
@@ -98,7 +102,12 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
   const hideCityField = auctionId === "6b18f96404d420fb5af1a899";
   const showReferenceFields =
     auctionId === "6b18f96404d420fb5af1a899" ||
-    Boolean(player?.sportFields?.["Reference Name"] || player?.sportFields?.["Reference Number"]);
+    Boolean(
+      player?.sportFields?.["Referred Person Name"] ||
+      player?.sportFields?.["Referred Person Contact Number"] ||
+      player?.sportFields?.["Reference Name"] ||
+      player?.sportFields?.["Reference Number"]
+    );
   const config = SPORT_CONFIGS[sportType] || SPORT_CONFIGS["cricket"];
 
   const availableRoles = Array.from(
@@ -160,8 +169,8 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       setJerseySize(player.jerseySize || "");
       setJerseyName(player.jerseyName || "");
       setTrouserSize(player.trouserSize || "");
-      setReferenceName(player.sportFields?.["Reference Name"] || "");
-      setReferenceNumber(player.sportFields?.["Reference Number"] || "");
+      setReferenceName(player.sportFields?.["Referred Person Name"] || player.sportFields?.["Reference Name"] || "");
+      setReferenceNumber(player.sportFields?.["Referred Person Contact Number"] || player.sportFields?.["Reference Number"] || "");
       setGrade(player.category || "");
       setSportFields(player.sportFields || {});
     }
@@ -282,7 +291,7 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
         return;
       }
       if (!isBadminton && !bowling) {
-        toast.error("Please select Bowling (Full Time / Part Time / No Bowling)");
+        toast.error("Please select Bowling (Fast / Medium / Spin)");
         return;
       }
       if (!isBadminton && !wicketKeeper) {
@@ -327,11 +336,11 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
       }
       if (showReferenceFields) {
         if (!referenceName.trim()) {
-          toast.error("Please enter reference name");
+          toast.error("Please enter referred person name");
           return;
         }
         if (!referenceNumber.trim()) {
-          toast.error("Please enter reference number");
+          toast.error("Please enter referred person contact number");
           return;
         }
       }
@@ -358,8 +367,8 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
           }),
       ...(showReferenceFields
         ? {
-            "Reference Name": referenceName.trim(),
-            "Reference Number": referenceNumber.trim(),
+            "Referred Person Name": referenceName.trim(),
+            "Referred Person Contact Number": referenceNumber.trim(),
           }
         : {}),
     };
@@ -578,8 +587,9 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
                         <SelectValue placeholder="Select Bowling" />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl border-2 border-[#38bdf8]/50 bg-[#142630] text-[#ffffff]">
-                        <SelectItem value="Full Time" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Full Time</SelectItem>
-                        <SelectItem value="Part Time" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Part Time</SelectItem>
+                        <SelectItem value="Fast" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Fast</SelectItem>
+                        <SelectItem value="Medium" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Medium</SelectItem>
+                        <SelectItem value="Spin" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">Spin</SelectItem>
                         <SelectItem value="No Bowling" className="hover:bg-[#1a3a4a] focus:bg-[#1a3a4a] text-[#ffffff] font-bold">No Bowling</SelectItem>
                       </SelectContent>
                     </Select>
@@ -747,14 +757,14 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
 
               {showReferenceFields && (
                 <>
-                  {/* REFERENCE NAME */}
+                  {/* REFERRED PERSON NAME */}
                   <div className="space-y-2">
                     <Label htmlFor="referenceName" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                      REFERENCE NAME {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                      REFERRED PERSON NAME {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
                     </Label>
                     <Input
                       id="referenceName"
-                      placeholder="Enter reference name"
+                      placeholder="Enter referred person name"
                       value={referenceName}
                       onChange={(e) => setReferenceName(e.target.value)}
                       disabled={isSubmitting || !canEditDetails}
@@ -763,14 +773,14 @@ export function PlayerFormModal({ auctionId, sportType, playersPerTeam, player, 
                     />
                   </div>
 
-                  {/* REFERENCE NUMBER */}
+                  {/* REFERRED PERSON CONTACT NUMBER */}
                   <div className="space-y-2">
                     <Label htmlFor="referenceNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
-                      REFERENCE NUMBER {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
+                      REFERRED PERSON CONTACT NUMBER {!player && <span className="text-red-400 font-bold ml-0.5">*</span>}
                     </Label>
                     <Input
                       id="referenceNumber"
-                      placeholder="Enter reference number"
+                      placeholder="Enter referred person contact number"
                       value={referenceNumber}
                       onChange={(e) => setReferenceNumber(e.target.value)}
                       disabled={isSubmitting || !canEditDetails}

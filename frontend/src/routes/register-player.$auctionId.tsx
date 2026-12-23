@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Loader2, Plus, Pencil, CheckCircle2 } from "lucide-react";
+import { Loader2, Plus, Pencil, CheckCircle2, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 
 import { RegistrationHeader } from "@/components/site/RegistrationHeader";
@@ -79,6 +79,7 @@ export function PlayerRegistrationView({
   const [referenceName, setReferenceName] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
   const [utrNumber, setUtrNumber] = useState("");
+  const [copiedPaymentNumber, setCopiedPaymentNumber] = useState(false);
 
   const [sportFields, setSportFields] = useState<Record<string, any>>({});
 
@@ -859,6 +860,40 @@ export function PlayerRegistrationView({
                   alt="PhonePe payment QR code"
                   className="mx-auto w-64 max-w-full rounded-xl bg-white object-contain p-2 shadow-md"
                 />
+                <div className="mx-auto max-w-md flex flex-col sm:flex-row items-center justify-between gap-2 rounded-xl border border-[#38bdf8]/40 bg-[#162a34]/90 px-4 py-2.5">
+                  <div className="text-center sm:text-left">
+                    <p className="text-sm font-black text-[#ffffff] tracking-wide">
+                      +91 92480 03666
+                    </p>
+                    <p className="text-xs font-bold text-[#38bdf8]">
+                      Priyanka Nursing Home
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      navigator.clipboard.writeText("9248003666");
+                      setCopiedPaymentNumber(true);
+                      toast.success("Payment number copied!");
+                      setTimeout(() => setCopiedPaymentNumber(false), 2000);
+                    }}
+                    className="rounded-xl border-[#38bdf8]/50 bg-[#142630] text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#142630] font-black text-xs gap-1.5 shrink-0 cursor-pointer"
+                  >
+                    {copiedPaymentNumber ? (
+                      <>
+                        <Check className="size-3.5 text-emerald-400" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5" />
+                        Copy Number
+                      </>
+                    )}
+                  </Button>
+                </div>
                 <div className="space-y-2 text-left max-w-md mx-auto">
                   <Label htmlFor="utrNumber" className="text-xs font-black uppercase tracking-wider text-[#38bdf8]">
                     UTR ID (12 DIGITS) <span className="text-red-400 font-bold ml-0.5">*</span>

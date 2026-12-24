@@ -497,11 +497,16 @@ export function PlayerRegistrationView({
             <span className="text-[#38bdf8] font-black">{displayAuctionName}</span>
           </p>
           {isPanthersSeason2 && (
-            <p className="mt-1.5 text-sm sm:text-base font-bold text-[#f97316] tracking-wide leading-snug">
-              January 29, 30 &amp; 31
-              <br />
-              February 6 and 7
-            </p>
+            <>
+              <p className="mt-1.5 text-sm sm:text-base font-bold text-[#f97316] tracking-wide leading-snug">
+                January 29, 30 &amp; 31
+                <br />
+                February 6 and 7
+              </p>
+              <span className="mt-3 inline-flex items-center rounded-full border-2 border-[#f97316]/70 bg-[#f97316]/15 px-4 py-1.5 text-xs sm:text-sm font-black uppercase tracking-wider text-[#f97316]">
+                Registration Fee: Rs 1500/-
+              </span>
+            </>
           )}
         </div>
       </section>
@@ -853,8 +858,11 @@ export function PlayerRegistrationView({
               <div className="space-y-4 rounded-2xl border-2 border-[#38bdf8]/40 bg-[#142630]/70 p-5 text-center">
                 <div>
                   <h2 className="text-sm font-black uppercase tracking-wider text-[#38bdf8]">Payment</h2>
+                  <p className="mt-2 text-base sm:text-lg font-black text-[#f97316] tracking-wide">
+                    Registration Fee: Rs 1500/-
+                  </p>
                   <p className="mt-1 text-xs font-medium text-[#f2e9dc]/80">
-                    Scan the QR code to complete the payment, then enter your 12-digit UTR ID below.
+                    Scan the QR code to complete the payment of Rs 1500/-, then enter your 12-digit UTR ID below.
                   </p>
                 </div>
                 <img

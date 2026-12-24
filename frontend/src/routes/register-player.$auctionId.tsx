@@ -497,8 +497,10 @@ export function PlayerRegistrationView({
             <span className="text-[#38bdf8] font-black">{displayAuctionName}</span>
           </p>
           {isPanthersSeason2 && (
-            <p className="mt-1.5 text-sm sm:text-base font-bold text-[#f97316] tracking-wide">
-              Jan 23,24,26,30&amp;31
+            <p className="mt-1.5 text-sm sm:text-base font-bold text-[#f97316] tracking-wide leading-snug">
+              January 29, 30 &amp; 31
+              <br />
+              February 6 and 7
             </p>
           )}
         </div>

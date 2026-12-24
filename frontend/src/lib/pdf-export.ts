@@ -40,6 +40,13 @@ export function exportAuctionPDF(auction: Auction, players: Player[], teams: Tea
           Boolean(p.sportFields?.["Chapter"])
       ));
 
+  // Hunterz auction: gender is not collected (blank for every player), and jersey
+  // number / name / size are captured at registration, so show them as columns.
+  const showJerseyDetails =
+    !isJerseyOnlyAuction &&
+    (auctionIdStr.includes("6ae58c64b02d0b36bdfe924b") ||
+      Boolean(auction.name?.toLowerCase().includes("hunterz")));
+
   function getChapterName(p: Player): string {
     let ch = (p.sportFields?.["chapter"] || p.sportFields?.["Chapter"] || "") as string;
     if (!ch && p.customData) {
@@ -184,6 +191,13 @@ export function exportAuctionPDF(auction: Auction, players: Player[], teams: Tea
 
         const sNo = players.findIndex((x) => x.id === p.id) + 1;
         const pNum = sNo > 0 ? `${sNo}` : `${idx + 1}`;
+        const mobile = p.phone || "-";
+        const sold = p.soldPrice ? `${p.soldPrice.toLocaleString()} pts` : "0 pts";
+
+        if (showJerseyDetails) {
+          return [pNum, playerName, jerseyNumber, jerseyName, jerseySize, mobile, sold];
+        }
+
         const gender = p.gender
           ? p.gender.trim().toLowerCase().startsWith("m")
             ? "Male"
@@ -195,8 +209,6 @@ export function exportAuctionPDF(auction: Auction, players: Player[], teams: Tea
         const jersey = p.jerseySize
           ? `${p.jerseySize}${p.jerseyName ? ` (${p.jerseyName})` : ""}`
           : p.jerseyName || "-";
-        const mobile = p.phone || "-";
-        const sold = p.soldPrice ? `${p.soldPrice.toLocaleString()} pts` : "0 pts";
 
         return hasChapterColumn
           ? [pNum, p.name, gender, chapter, jersey, mobile, sold]
@@ -208,6 +220,8 @@ export function exportAuctionPDF(auction: Auction, players: Player[], teams: Tea
         head: [
           isJerseyOnlyAuction
             ? ["Jersey Number", "Player Name", "Jersey Name", "JerseySize"]
+            : showJerseyDetails
+            ? ["S.No", "Name", "Jersey No", "Jersey Name", "Jersey Size", "Mobile No", "Sold Price"]
             : hasChapterColumn
             ? ["S.No", "Name", "Gender", "Chapter", "Jersey", "Mobile No", "Sold Price"]
             : ["S.No", "Name", "Gender", "Jersey", "Mobile No", "Sold Price"],
@@ -232,6 +246,16 @@ export function exportAuctionPDF(auction: Auction, players: Player[], teams: Tea
               1: { cellWidth: "auto", fontStyle: "bold" },
               2: { cellWidth: 50, halign: "center" },
               3: { cellWidth: 35, halign: "center", fontStyle: "bold" },
+            }
+          : showJerseyDetails
+          ? {
+              0: { cellWidth: 12, halign: "center" },
+              1: { cellWidth: "auto", fontStyle: "bold" },
+              2: { cellWidth: 20, halign: "center", fontStyle: "bold" },
+              3: { cellWidth: 30 },
+              4: { cellWidth: 20, halign: "center", fontStyle: "bold" },
+              5: { cellWidth: 26, halign: "center" },
+              6: { cellWidth: 28, halign: "right", fontStyle: "bold", textColor: [35, 80, 30] },
             }
           : hasChapterColumn
           ? {
@@ -311,6 +335,10 @@ export function exportAuctionPDF(auction: Auction, players: Player[], teams: Tea
         : p.jerseyName || "-";
       const mobile = p.phone || "-";
 
+      if (showJerseyDetails) {
+        return [pNum, playerName, jerseyNumber, jerseyName, jerseySize, mobile, "UNSOLD"];
+      }
+
       return hasChapterColumn
         ? [pNum, p.name, gender, chapter, jersey, mobile, "UNSOLD"]
         : [pNum, p.name, gender, jersey, mobile, "UNSOLD"];
@@ -321,6 +349,8 @@ export function exportAuctionPDF(auction: Auction, players: Player[], teams: Tea
       head: [
         isJerseyOnlyAuction
           ? ["Jersey Number", "Player Name", "Jersey Name", "JerseySize"]
+          : showJerseyDetails
+          ? ["S.No", "Name", "Jersey No", "Jersey Name", "Jersey Size", "Mobile No", "Status"]
           : hasChapterColumn
           ? ["S.No", "Name", "Gender", "Chapter", "Jersey", "Mobile No", "Status"]
           : ["S.No", "Name", "Gender", "Jersey", "Mobile No", "Status"],
@@ -344,6 +374,16 @@ export function exportAuctionPDF(auction: Auction, players: Player[], teams: Tea
             1: { cellWidth: "auto", fontStyle: "bold" },
             2: { cellWidth: 50, halign: "center" },
             3: { cellWidth: 35, halign: "center", fontStyle: "bold" },
+          }
+        : showJerseyDetails
+        ? {
+            0: { cellWidth: 12, halign: "center" },
+            1: { cellWidth: "auto", fontStyle: "bold" },
+            2: { cellWidth: 20, halign: "center", fontStyle: "bold" },
+            3: { cellWidth: 30 },
+            4: { cellWidth: 20, halign: "center", fontStyle: "bold" },
+            5: { cellWidth: 26, halign: "center" },
+            6: { cellWidth: 28, halign: "center", fontStyle: "bold", textColor: [180, 40, 50] },
           }
         : hasChapterColumn
         ? {
